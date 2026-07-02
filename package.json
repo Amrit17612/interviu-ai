@@ -1,0 +1,24 @@
+{
+  "name": "interviu-ai-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interviu AI - Complete Foundation Project Setup",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "install-all": "npm install",
+    "dev": "concurrently -n \"client,server\" -c \"cyan,green\" \"npm run dev --workspace=client\" \"npm run dev --workspace=server\"",
+    "dev:client": "npm run dev --workspace=client",
+    "dev:server": "npm run dev --workspace=server",
+    "build:client": "npm run build --workspace=client",
+    "build:server": "npm run build --workspace=server",
+    "start:server": "npm run start --workspace=server",
+    "lint": "npm run lint --workspaces",
+    "format": "npm run format --workspaces"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
