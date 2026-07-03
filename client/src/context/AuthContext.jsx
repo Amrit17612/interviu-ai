@@ -1,66 +1,37 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useState, useEffect } from 'react';
+import { createContext, useState } from 'react';
 
 export const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    // Scaffold: Check for existing JWT in localStorage on mount
-    const checkAuth = async () => {
-      try {
-        const token = localStorage.getItem('token');
-        if (token) {
-          // Mock authentication state restore for setup validation
-          setUser({
-            id: 'mock-user-123',
-            name: 'Premium Candidate',
-            email: 'candidate@interviu.ai',
-          });
-        }
-      } catch (error) {
-        console.error('Auth verification failed:', error);
-        localStorage.removeItem('token');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    checkAuth();
-  }, []);
+  const isAuthenticated = !!user;
 
   const login = async (email, _password) => {
-    // Scaffold: Simulate login
     setLoading(true);
     try {
-      localStorage.setItem('token', 'mock-jwt-token-value');
-      setUser({ id: 'mock-user-123', name: 'Premium Candidate', email });
-      return { success: true };
-    } catch (error) {
-      return { success: false, error: error.message };
+      // Simulate short network delay (~500–800ms)
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      setUser({ email, name: email.split('@')[0] });
     } finally {
       setLoading(false);
     }
   };
 
   const register = async (name, email, _password) => {
-    // Scaffold: Simulate registration
     setLoading(true);
     try {
-      localStorage.setItem('token', 'mock-jwt-token-value');
-      setUser({ id: 'mock-user-123', name, email });
-      return { success: true };
-    } catch (error) {
-      return { success: false, error: error.message };
+      // Simulate short network delay (~500–800ms)
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      setUser({ email, name });
     } finally {
       setLoading(false);
     }
   };
 
   const logout = () => {
-    localStorage.removeItem('token');
     setUser(null);
   };
 
@@ -68,7 +39,7 @@ export const AuthProvider = ({ children }) => {
     <AuthContext.Provider
       value={{
         user,
-        isAuthenticated: !!user,
+        isAuthenticated,
         loading,
         login,
         register,

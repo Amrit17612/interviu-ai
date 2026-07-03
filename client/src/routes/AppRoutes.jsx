@@ -1,42 +1,29 @@
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Link } from 'react-router-dom';
 import { MainLayout } from '../layouts/MainLayout';
 import { Home } from '../pages/Home';
+import { PublicLayout } from '../layouts/PublicLayout';
+import { DashboardLayout } from '../layouts/DashboardLayout';
+import { ProtectedRoute } from '../components/auth/ProtectedRoute';
 
-// Scaffold pages for setup routing verification
-const LoginScaffold = () => (
-  <div className="glass-panel max-w-md mx-auto p-8 rounded-2xl border border-white/5 mt-12 text-center">
-    <h2 className="text-2xl font-bold text-white mb-2">Sign In Scaffold</h2>
-    <p className="text-sm text-text-secondary mb-6">
-      Setup complete! Authenticate to access dashboard.
-    </p>
-    <a href="/" className="text-xs text-brand-secondary hover:underline">
-      Return to Home
-    </a>
-  </div>
-);
-
-const RegisterScaffold = () => (
-  <div className="glass-panel max-w-md mx-auto p-8 rounded-2xl border border-white/5 mt-12 text-center">
-    <h2 className="text-2xl font-bold text-white mb-2">Register Scaffold</h2>
-    <p className="text-sm text-text-secondary mb-6">
-      Setup complete! Register your account.
-    </p>
-    <a href="/" className="text-xs text-brand-secondary hover:underline">
-      Return to Home
-    </a>
-  </div>
-);
+// Import newly created modular view components
+import { Login } from '../pages/Auth/Login';
+import { Register } from '../pages/Auth/Register';
+import { Dashboard } from '../pages/Dashboard/Dashboard';
+import { Interviews } from '../pages/Dashboard/Interviews';
+import { Reports } from '../pages/Dashboard/Reports';
+import { Profile } from '../pages/Dashboard/Profile';
+import { Settings } from '../pages/Dashboard/Settings';
 
 const NotFound = () => (
-  <div className="text-center py-20">
+  <div className="text-center py-20 bg-bg-dark min-h-screen flex flex-col justify-center items-center">
     <h2 className="text-4xl font-extrabold text-white mb-2">404</h2>
-    <p className="text-text-secondary mb-6">Page not found.</p>
-    <a
-      href="/"
-      className="gradient-brand text-white text-xs font-semibold py-2 px-4 rounded-xl"
+    <p className="text-neutral-400 mb-6">Page not found.</p>
+    <Link
+      to="/"
+      className="gradient-brand text-white text-xs font-semibold py-2.5 px-5 rounded-xl"
     >
       Go Home
-    </a>
+    </Link>
   </div>
 );
 
@@ -44,9 +31,31 @@ export const AppRoutes = () => {
   return (
     <Routes>
       <Route element={<MainLayout />}>
+        {/* Landing Page */}
         <Route path="/" element={<Home />} />
-        <Route path="/login" element={<LoginScaffold />} />
-        <Route path="/register" element={<RegisterScaffold />} />
+
+        {/* Public auth pages wrapped in PublicLayout */}
+        <Route element={<PublicLayout />}>
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+        </Route>
+
+        {/* Protected Dashboard pages wrapped in DashboardLayout & ProtectedRoute */}
+        <Route
+          element={
+            <ProtectedRoute>
+              <DashboardLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/dashboard/interviews" element={<Interviews />} />
+          <Route path="/dashboard/reports" element={<Reports />} />
+          <Route path="/dashboard/profile" element={<Profile />} />
+          <Route path="/dashboard/settings" element={<Settings />} />
+        </Route>
+
+        {/* Fallback route */}
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

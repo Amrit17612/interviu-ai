@@ -23,6 +23,19 @@ export const capitalize = (string) => {
 };
 
 /**
+ * Format kebab-case string to Capital Case (e.g. "software-engineering" -> "Software Engineering")
+ * @param {string} string
+ * @returns {string}
+ */
+export const formatLabel = (string) => {
+  if (!string) return '';
+  return string
+    .split('-')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+};
+
+/**
  * Handle API error message extracting
  * @param {Object} error
  * @returns {string}
