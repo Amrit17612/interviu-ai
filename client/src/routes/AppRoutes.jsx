@@ -11,6 +11,7 @@ import { Register } from '../pages/Auth/Register';
 import { Dashboard } from '../pages/Dashboard/Dashboard';
 import { Interviews } from '../pages/Dashboard/Interviews';
 import { InterviewSetup } from '../pages/Dashboard/InterviewSetup';
+import { InterviewSession } from '../pages/Dashboard/InterviewSession';
 import { Reports } from '../pages/Dashboard/Reports';
 import { Profile } from '../pages/Dashboard/Profile';
 import { Settings } from '../pages/Dashboard/Settings';
@@ -59,6 +60,10 @@ export const AppRoutes = () => {
         <Route
           path="/dashboard/interviews/:templateId/setup"
           element={<InterviewSetup />}
+        />
+        <Route
+          path="/dashboard/interviews/:templateId/session"
+          element={<InterviewSession />}
         />
         <Route path="/dashboard/reports" element={<Reports />} />
         <Route path="/dashboard/profile" element={<Profile />} />

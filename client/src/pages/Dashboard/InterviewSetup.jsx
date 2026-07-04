@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate, Navigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Play, CheckCircle2 } from 'lucide-react';
-import { INTERVIEW_TEMPLATES } from '../../constants/interviewData';
+import { ArrowLeft, Play } from 'lucide-react';
+import { getInterviewTemplateById } from '../../constants/interviewData';
 import {
   INITIAL_DEVICES,
   SETUP_INSTRUCTIONS,
@@ -18,14 +18,16 @@ export const InterviewSetup = () => {
   const navigate = useNavigate();
 
   // Find the requested interview template
-  const template = INTERVIEW_TEMPLATES.find((t) => t.id === templateId);
+  const template = useMemo(
+    () => getInterviewTemplateById(templateId),
+    [templateId]
+  );
 
   // State Management
   const [devices, setDevices] = useState(() =>
     INITIAL_DEVICES.map((d) => ({ ...d }))
   );
   const [consentChecked, setConsentChecked] = useState(false);
-  const [isSessionStarted, setIsSessionStarted] = useState(false);
 
   // Simulated Device Checking Timers
   useEffect(() => {
@@ -75,43 +77,8 @@ export const InterviewSetup = () => {
 
   const handleStartSession = () => {
     if (!isStartButtonEnabled) return;
-    setIsSessionStarted(true);
+    navigate(`/dashboard/interviews/${templateId}/session`);
   };
-
-  // Inline presentational placeholder for session execution stage
-  if (isSessionStarted) {
-    return (
-      <motion.div
-        initial={{ opacity: 0, scale: 0.98 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-        className="w-full max-w-xl mx-auto p-6 md:p-8 mt-12 text-center"
-      >
-        <div className="glass-panel p-8 md:p-10 rounded-2xl flex flex-col items-center gap-6 shadow-xl shadow-black/40 border border-white/[0.04]">
-          <div className="w-12 h-12 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
-            <CheckCircle2 className="w-6 h-6" />
-          </div>
-          <div>
-            <h2 className="text-xl font-bold text-white tracking-tight">
-              Session Initialized
-            </h2>
-            <p className="text-xs text-text-secondary mt-2 leading-relaxed">
-              Your mock session for{' '}
-              <strong className="text-white">{template.title}</strong> has been
-              configured successfully. Real-time session execution and feedback
-              processing are reserved for future phases.
-            </p>
-          </div>
-          <button
-            onClick={() => setIsSessionStarted(false)}
-            className="gradient-brand text-white text-xs font-semibold py-2.5 px-5 rounded-xl cursor-pointer shadow-md shadow-brand-primary/10 hover:brightness-110 active:scale-95 transition-all"
-          >
-            Configure Session Again
-          </button>
-        </div>
-      </motion.div>
-    );
-  }
 
   return (
     <motion.div

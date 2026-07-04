@@ -84,3 +84,7 @@ export const INTERVIEW_TEMPLATES = [
     icon: Layers,
   },
 ];
+
+export const getInterviewTemplateById = (id) => {
+  return INTERVIEW_TEMPLATES.find((t) => t.id === id);
+};
