@@ -30,6 +30,7 @@ const NotFound = () => (
 export const AppRoutes = () => {
   return (
     <Routes>
+      {/* Public layout route (landing page, auth pages, fallback 404) */}
       <Route element={<MainLayout />}>
         {/* Landing Page */}
         <Route path="/" element={<Home />} />
@@ -40,23 +41,23 @@ export const AppRoutes = () => {
           <Route path="/register" element={<Register />} />
         </Route>
 
-        {/* Protected Dashboard pages wrapped in DashboardLayout & ProtectedRoute */}
-        <Route
-          element={
-            <ProtectedRoute>
-              <DashboardLayout />
-            </ProtectedRoute>
-          }
-        >
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/dashboard/interviews" element={<Interviews />} />
-          <Route path="/dashboard/reports" element={<Reports />} />
-          <Route path="/dashboard/profile" element={<Profile />} />
-          <Route path="/dashboard/settings" element={<Settings />} />
-        </Route>
-
         {/* Fallback route */}
         <Route path="*" element={<NotFound />} />
+      </Route>
+
+      {/* Protected Dashboard layout route (independent of landing page components/scrolling) */}
+      <Route
+        element={
+          <ProtectedRoute>
+            <DashboardLayout />
+          </ProtectedRoute>
+        }
+      >
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/dashboard/interviews" element={<Interviews />} />
+        <Route path="/dashboard/reports" element={<Reports />} />
+        <Route path="/dashboard/profile" element={<Profile />} />
+        <Route path="/dashboard/settings" element={<Settings />} />
       </Route>
     </Routes>
   );
