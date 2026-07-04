@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   INTERVIEW_CATEGORIES,
@@ -21,6 +22,8 @@ const I18N_LABELS = {
 };
 
 export const Interviews = () => {
+  const navigate = useNavigate();
+
   // State Owner for Selection Cockpit
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -70,9 +73,8 @@ export const Interviews = () => {
     setSelectedType('all');
   };
 
-  const handleStartInterview = (_templateId) => {
-    // In future phases, this callback triggers setups, questions, or setups.
-    // Presentational contract only: no execution is implemented now.
+  const handleStartInterview = (templateId) => {
+    navigate(`/dashboard/interviews/${templateId}/setup`);
   };
 
   return (

@@ -29,6 +29,7 @@ export const INTERVIEW_TEMPLATES = [
     description:
       'Assess virtual DOM basics, React hooks lifecycle details, component state designs, and performance optimizations.',
     duration: '25 mins',
+    questionCount: 5,
     difficulty: 'intermediate',
     category: 'software-engineering',
     type: 'technical',
@@ -40,6 +41,7 @@ export const INTERVIEW_TEMPLATES = [
     description:
       'Design highly available scalable backends, microservice boundaries, database indexing strategies, and cache routing layers.',
     duration: '40 mins',
+    questionCount: 4,
     difficulty: 'advanced',
     category: 'system-design',
     type: 'design',
@@ -51,6 +53,7 @@ export const INTERVIEW_TEMPLATES = [
     description:
       'Practice behavioral situational challenges, conflict resolves, placement fitment roadmaps, and career projection answers.',
     duration: '15 mins',
+    questionCount: 6,
     difficulty: 'beginner',
     category: 'hr-behavioral',
     type: 'behavioral',
@@ -62,6 +65,7 @@ export const INTERVIEW_TEMPLATES = [
     description:
       'Revise process schedules, thread allocations, virtual memory paging rules, TCP handshake flows, and DNS resolve metrics.',
     duration: '20 mins',
+    questionCount: 5,
     difficulty: 'intermediate',
     category: 'core-cs',
     type: 'technical',
@@ -73,6 +77,7 @@ export const INTERVIEW_TEMPLATES = [
     description:
       'Assess event loops, stream buffering, asynchronous middleware setups, error handling behaviors, and API speed tunings.',
     duration: '30 mins',
+    questionCount: 5,
     difficulty: 'intermediate',
     category: 'software-engineering',
     type: 'technical',
