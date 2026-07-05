@@ -12,6 +12,8 @@ import { FinishInterviewDialog } from '../../components/interview/FinishIntervie
 import { VoiceRecorder } from '../../components/interview/VoiceRecorder';
 import { CameraRecorder } from '../../components/interview/CameraRecorder';
 import { getSupportedVideoMimeType } from '../../utils/helpers';
+import { generateDeterministicReport } from '../../utils/reportGenerator';
+import * as reportRepository from '../../utils/reportRepository';
 
 export const InterviewSession = () => {
   const { templateId } = useParams();
@@ -80,6 +82,7 @@ export const InterviewSession = () => {
 
   // Ref to always access the latest responses on unmount cleanup
   const responsesRef = useRef(responses);
+  const isFinishingRef = useRef(false);
   useEffect(() => {
     responsesRef.current = responses;
   }, [responses]);
@@ -120,11 +123,22 @@ export const InterviewSession = () => {
   useEffect(() => {
     return () => {
       stopAllMediaResources();
-      Object.values(responsesRef.current).forEach((res) => {
-        if (res?.url) {
-          URL.revokeObjectURL(res.url);
-        }
-      });
+      // Only revoke response URLs if we did NOT finish and generate a persistent report.
+      // If we finished, ownership of the URLs is handed off to reportStorage/ReportDetail.
+      if (!isFinishingRef.current) {
+        Object.values(responsesRef.current).forEach((res) => {
+          if (res?.url) {
+            try {
+              URL.revokeObjectURL(res.url);
+            } catch (err) {
+              console.warn(
+                'Failed to revoke Object URL on session unmount:',
+                err
+              );
+            }
+          }
+        });
+      }
     };
   }, [stopAllMediaResources]);
 
@@ -467,9 +481,45 @@ export const InterviewSession = () => {
     setIsTimerActive(true); // Resume timer
   };
 
-  const handleConfirmFinish = () => {
+  const handleConfirmFinish = async () => {
     setIsFinishDialogOpen(false);
+    isFinishingRef.current = true; // Hand over Object URL ownership to Reports dashboard
     stopAllMediaResources();
+
+    try {
+      // 1. Generate unique report metadata attributes
+      const reportId = reportRepository.generateUUID();
+      const createdAt = new Date().toISOString();
+
+      // 2. Build the active Blobs map, including the pre-existing Object URL
+      const blobMap = {};
+      Object.entries(responses).forEach(([questionId, res]) => {
+        if (res?.blob) {
+          blobMap[questionId] = {
+            blob: res.blob,
+            type: res.type,
+            url: res.url, // Pass the existing URL to prevent duplicate URL allocation
+          };
+        }
+      });
+
+      // 3. Generate report metadata deterministically
+      const report = generateDeterministicReport(
+        template,
+        responses,
+        reportId,
+        createdAt
+      );
+
+      // 4. Save the report through the repository abstraction layer
+      const savedReport = await reportRepository.saveReport(report, blobMap);
+
+      // 5. Cache the saved report ID to auto-load in Reports dashboard
+      localStorage.setItem('INTERVIU_ACTIVE_REPORT_ID', savedReport.id);
+    } catch (err) {
+      console.error('Failed to compile and save interview report:', err);
+    }
+
     navigate('/dashboard/reports');
   };
 
